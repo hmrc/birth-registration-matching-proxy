@@ -260,11 +260,15 @@ class AuthenticatorSpec
 
           val warnings = logs.filter(_.getLevel == Level.WARN).map(_.getFormattedMessage)
 
-          warnings shouldBe List(
-            s"[BRM-Key:$brmKey],[ResponseHandler][handle] : [502] connection failed: " +
-              s"POST of 'http://127.0.0.1:$unallocatedPort$authPath' failed. " +
-              s"Caused by: 'Connection refused (connect failed): /127.0.0.1:$unallocatedPort'"
+          warnings should have size 1
+
+          // use startWith & include due to differing messages on mac & linux
+          warnings.head should startWith(
+            s"[BRM-Key:authenticator-spec],[ResponseHandler][handle] : [502] connection failed: POST of " +
+              s"'http://127.0.0.1:$unallocatedPort/auth/token' failed."
           )
+
+          warnings.head should include("Connection refused")
         }
       }
     }
